@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Envelope</title>
+    <style>
+        /* Base page styling */
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #121212; /* Dark background to make the glow pop */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+
+        /* The main envelope wrapper */
+        .envelope-wrapper {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            cursor: pointer;
+            /* The light blue glow */
+            box-shadow: 0 0 30px 10px rgba(173, 216, 230, 0.4);
+            border-radius: 5px;
+            background-color: #e0e0e0;
+        }
+
+        /* The back of the envelope */
+        .envelope-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: #d4d4d4;
+            border-radius: 5px;
+            z-index: 1;
+        }
+
+        /* The letter inside */
+        .letter {
+            position: absolute;
+            bottom: 5px;
+            left: 5%;
+            width: 90%;
+            height: 90%;
+            background-color: #ffffff;
+            z-index: 2;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border: 1px solid #ccc;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Text inside the letter */
+        .letter h3 {
+            color: #333;
+            margin: 0 0 10px 0;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .letter p {
+            color: #007bff;
+            font-size: 14px;
+            margin: 0;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-weight: bold;
+        }
+
+        /* Front flaps of the envelope to create the shape */
+        .front-left {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 100px 150px;
+            border-color: transparent transparent transparent #eeeeee;
+            z-index: 3;
+            border-bottom-left-radius: 5px;
+        }
+
+        .front-right {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 100px 150px;
+            border-color: transparent #e8e8e8 transparent transparent;
+            z-index: 3;
+            border-bottom-right-radius: 5px;
+        }
+
+        .front-bottom {
+            position: absolute;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 100px 150px;
+            border-color: transparent transparent #e0e0e0 transparent;
+            z-index: 4;
+            border-bottom-left-radius: 5px;
+            border-bottom-right-radius: 5px;
+        }
+
+        /* The top flap that opens */
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 100px 150px;
+            border-color: #fafafa transparent transparent transparent;
+            z-index: 5;
+            transform-origin: top;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s 0.3s;
+            border-top-left-radius: 5px;
+            border-top-right-radius: 5px;
+        }
+
+        /* --- ANIMATION STATES --- */
+        
+        /* When the envelope is clicked, it gets the 'open' class */
+        .envelope-wrapper.open .flap {
+            transform: rotateX(180deg);
+            z-index: 1; /* Puts flap behind the letter once open */
+        }
+
+        .envelope-wrapper.open .letter {
+            transform: translateY(-110px); /* Slides the letter up */
+            z-index: 6; /* Brings letter to the very front */
+        }
+
+        /* Fade in the text only after the letter slides up */
+        .envelope-wrapper.open .letter h3,
+        .envelope-wrapper.open .letter p {
+            opacity: 1;
+            transition-delay: 0.5s;
+        }
+
+        /* Add hover effect to the letter when it is exposed */
+        .envelope-wrapper.open .letter:hover {
+            background-color: #f9f9f9;
+            transform: translateY(-115px) scale(1.02);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="envelope-wrapper" id="envelope" onclick="handleInteraction(event)">
+        <div class="envelope-back"></div>
+        <div class="letter" id="letter">
+            <h3>You have a message!</h3>
+            <p>Click here to view presentation</p>
+        </div>
+        <div class="front-left"></div>
+        <div class="front-right"></div>
+        <div class="front-bottom"></div>
+        <div class="flap"></div>
+    </div>
+
+    <script>
+        function handleInteraction(event) {
+            const envelope = document.getElementById('envelope');
+            const letter = document.getElementById('letter');
+            
+            // Check if the envelope is already open AND the user clicked the letter
+            if (envelope.classList.contains('open') && (event.target === letter || letter.contains(event.target))) {
+                
+                // --- REPLACE THIS LINK WITH YOUR PDF/PRESENTATION LINK ---
+                const redirectLink = "<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Envelope</title>
+    <style>
+        /* Base page styling */
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #121212; /* Dark background to make the glow pop */
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+
+        /* The main envelope wrapper */
+        .envelope-wrapper {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            cursor: pointer;
+            /* The light blue glow */
+            box-shadow: 0 0 30px 10px rgba(173, 216, 230, 0.4);
+            border-radius: 5px;
+            background-color: #e0e0e0;
+        }
+
+        /* The back of the envelope */
+        .envelope-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: #d4d4d4;
+            border-radius: 5px;
+            z-index: 1;
+        }
+
+        /* The letter inside */
+        .letter {
+            position: absolute;
+            bottom: 5px;
+            left: 5%;
+            width: 90%;
+            height: 90%;
+            background-color: #ffffff;
+            z-index: 2;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border: 1px solid #ccc;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Text inside the letter */
+        .letter h3 {
+            color: #333;
+            margin: 0 0 10px 0;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .letter p {
+            color: #007bff;
+            font-size: 14px;
+            margin: 0;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-weight: bold;
+        }
+
+        /* Front flaps of the envelope to create the shape */
+        .front-left {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 100px 150px;
+            border-color: transparent transparent transparent #eeeeee;
+            z-index: 3;
+            border-bottom-left-radius: 5px;
+        }
+
+        .front-right {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 100px 150px;
+            border-color: transparent #e8e8e8 transparent transparent;
+            z-index: 3;
+            border-bottom-right-radius: 5px;
+        }
+
+        .front-bottom {
+            position: absolute;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 100px 150px;
+            border-color: transparent transparent #e0e0e0 transparent;
+            z-index: 4;
+            border-bottom-left-radius: 5px;
+            border-bottom-right-radius: 5px;
+        }
+
+        /* The top flap that opens */
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+            border-width: 100px 150px;
+            border-color: #fafafa transparent transparent transparent;
+            z-index: 5;
+            transform-origin: top;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s 0.3s;
+            border-top-left-radius: 5px;
+            border-top-right-radius: 5px;
+        }
+
+        /* --- ANIMATION STATES --- */
+        
+        /* When the envelope is clicked, it gets the 'open' class */
+        .envelope-wrapper.open .flap {
+            transform: rotateX(180deg);
+            z-index: 1; /* Puts flap behind the letter once open */
+        }
+
+        .envelope-wrapper.open .letter {
+            transform: translateY(-110px); /* Slides the letter up */
+            z-index: 6; /* Brings letter to the very front */
+        }
+
+        /* Fade in the text only after the letter slides up */
+        .envelope-wrapper.open .letter h3,
+        .envelope-wrapper.open .letter p {
+            opacity: 1;
+            transition-delay: 0.5s;
+        }
+
+        /* Add hover effect to the letter when it is exposed */
+        .envelope-wrapper.open .letter:hover {
+            background-color: #f9f9f9;
+            transform: translateY(-115px) scale(1.02);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="envelope-wrapper" id="envelope" onclick="handleInteraction(event)">
+        <div class="envelope-back"></div>
+        <div class="letter" id="letter">
+            <h3>You have a message!</h3>
+            <p>Click here to view presentation</p>
+        </div>
+        <div class="front-left"></div>
+        <div class="front-right"></div>
+        <div class="front-bottom"></div>
+        <div class="flap"></div>
+    </div>
+
+    <script>
+        function handleInteraction(event) {
+            const envelope = document.getElementById('envelope');
+            const letter = document.getElementById('letter');
+            
+            // Check if the envelope is already open AND the user clicked the letter
+            if (envelope.classList.contains('open') && (event.target === letter || letter.contains(event.target))) {
+                
+                // --- REPLACE THIS LINK WITH YOUR PDF/PRESENTATION LINK ---
+                const redirectLink = "https://canva.link/lqk395z70nr7pwb";
+                
+                window.open(redirectLink, "_blank"); // Opens in a new tab
+                return; // Stop the function so the envelope doesn't close
+            }
+
+            // Otherwise, just toggle the envelope open/closed
+            envelope.classList.toggle('open');
+        }
+    </script>
+
+</body>
+</html>";
+                
+                window.open(redirectLink, "_blank"); // Opens in a new tab
+                return; // Stop the function so the envelope doesn't close
+            }
+
+            // Otherwise, just toggle the envelope open/closed
+            envelope.classList.toggle('open');
+        }
+    </script>
+
+</body>
+</html>
